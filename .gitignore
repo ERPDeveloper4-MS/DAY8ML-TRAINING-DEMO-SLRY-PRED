@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.pyc
+
+# Notebook checkpoints (notebook.ipynb itself IS committed - only the
+# auto-saved .ipynb_checkpoints copies are ignored)
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+
+# Streamlit local secrets (never commit credentials)
+.streamlit/secrets.toml
+
+# OS junk
+.DS_Store
+
+# Original Kaggle download (Kaggle-Dataset-archive.zip).
+# ds_salaries.csv in this folder is already the extracted contents, so the
+# archive is a redundant 26 KB copy of data that is committed anyway.
+# It is kept on disk, just not pushed.
+*.zip
+
+# NOTE: models/*.pkl is deliberately NOT ignored.
+# Streamlit Community Cloud only clones the repository - it does not run
+# train_model.py at deploy time - so app.py would crash with FileNotFoundError
+# if the pickles were missing. Both files are small (~14 KB and ~4 KB), so
+# committing them is the correct trade-off here.
+#
+# NOTE: images/*.png is deliberately NOT ignored either - those are the step 3
+# EDA charts written by eda.py, and committing them means the analysis is
+# visible on GitHub without running anything.

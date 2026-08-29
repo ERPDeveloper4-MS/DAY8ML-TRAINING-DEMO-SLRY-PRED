@@ -1,0 +1,51 @@
+# Streamlit theme for the Data Science Salary Predictor.
+#
+# Streamlit 1.30+ supports a [theme.light] and a [theme.dark] block, so BOTH
+# themes are designed here rather than only one being styled and the other
+# falling back to Streamlit's defaults.
+#
+# How a user switches theme:
+#   * the toggle in the app's own sidebar, or
+#   * the hamburger menu (top right) -> Settings -> Theme
+#
+# Palette: cool green-grey neutrals with a single ochre accent. Ochre was chosen
+# over Streamlit's default red because the subject is money, and because it holds
+# its contrast on both a near-white and a near-black ground.
+
+[theme]
+base = "light"
+font = "sans-serif"
+headingFont = "sans-serif"
+baseRadius = "0.4rem"
+showWidgetBorder = true
+
+[theme.light]
+primaryColor = "#A8620A"              # ochre - buttons, focus rings, accents
+backgroundColor = "#F5F7F6"           # cool paper, faint green bias
+secondaryBackgroundColor = "#FFFFFF"  # cards, sidebar, dataframes
+textColor = "#14201D"                 # deep green-black
+borderColor = "#D4DDDA"
+linkColor = "#8A5008"
+codeBackgroundColor = "#EDF1EF"
+
+[theme.light.sidebar]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F0F4F2"
+borderColor = "#D4DDDA"
+
+[theme.dark]
+primaryColor = "#D99A3E"              # ochre, lifted for a dark ground
+backgroundColor = "#0D1514"           # near-black with a green bias
+secondaryBackgroundColor = "#16211F"  # cards sit slightly above the ground
+textColor = "#E3E9E6"
+borderColor = "#253330"
+linkColor = "#E5AC5B"
+codeBackgroundColor = "#0A100F"
+
+[theme.dark.sidebar]
+backgroundColor = "#111B19"
+secondaryBackgroundColor = "#1B2725"
+borderColor = "#253330"
+
+[browser]
+gatherUsageStats = false

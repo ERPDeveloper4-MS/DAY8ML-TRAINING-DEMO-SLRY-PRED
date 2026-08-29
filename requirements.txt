@@ -1,0 +1,42 @@
+# Data Science Salary Prediction - runtime dependencies
+# Built and tested on Python 3.11.9 (Windows). The comment after each pin is
+# the exact version this project was verified against.
+
+pandas>=2.0,<3.0        # 2.3.3   - CSV loading, DataFrames (features.py, train_model.py, app.py, eda.py)
+numpy>=1.24,<2.0        # 1.26.4  - log1p/expm1 target transform, RMSE (train_model.py, eda.py)
+scikit-learn==1.6.1     # 1.6.1   - Pipeline, encoders, models, metrics (train_model.py, pickles)
+joblib>=1.3,<2.0        # 1.5.0   - writes and reads models/*.pkl
+streamlit>=1.30,<2.0    # 1.32.0  - the web application (app.py)
+matplotlib>=3.7,<4.0    # 3.10.9  - step 3 EDA charts (eda.py and notebook.ipynb only)
+seaborn>=0.12,<1.0      # 0.13.2  - step 3 EDA charts (eda.py and notebook.ipynb only)
+
+# Why the pins are what they are
+#   scikit-learn == 1.6.1 : this is the version that WROTE models/salary_model.pkl
+#                         and models/model_meta.pkl. sklearn does not promise
+#                         pickle compatibility across versions - unpickling under
+#                         a different one raises InconsistentVersionWarning and
+#                         can fail outright - so the version is pinned exactly
+#                         rather than left open. An open ">=1.4" would let pip
+#                         install a newer release on build day, or an older 1.4/1.5.
+#                         (The preprocessor also needs OneHotEncoder arguments that
+#                         only exist in recent versions: min_frequency and
+#                         handle_unknown="infrequent_if_exist" were added in 1.1,
+#                         sparse_output in 1.2 - but the real reason for the pin is
+#                         the pickles, not those arguments.)
+#   numpy < 2.0         : the environment runs 1.26.4. NumPy 2.x changes the C ABI and
+#                         can break wheels compiled against 1.x, so the ceiling is kept.
+#   streamlit < 2.0     : app.py was only verified on 1.32.0 and uses 1.x APIs.
+#
+# matplotlib and seaborn are imported by eda.py (and by notebook.ipynb) ONLY - the
+# step 3 charts. Neither app.py, train_model.py nor features.py imports them, so
+# they are not needed to train the model or to serve a prediction. They are listed
+# here so that `pip install -r requirements.txt` gives a tutor one command that
+# reproduces every step of the assignment, charts included. To keep the Streamlit
+# Cloud build as small as possible, delete those two lines - the deployed app does
+# not use them.
+#
+# jupyter is deliberately NOT listed - it is only needed to OPEN notebook.ipynb,
+# not to train the model, draw the charts or run the app (eda.py does the whole
+# exploratory analysis from the command line). Install it separately if you want
+# to run the notebook:
+#     pip install jupyter
