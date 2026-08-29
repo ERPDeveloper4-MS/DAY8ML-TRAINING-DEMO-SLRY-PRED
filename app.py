@@ -32,6 +32,21 @@ import streamlit as st
 import features as F
 
 # --------------------------------------------------------------------------
+# Streamlit changed how you ask a widget to fill its container.
+#   old (<= 1.4x) : use_container_width=True
+#   new (>= 1.49) : width="stretch"      - the old name warns on every call
+# Passing the wrong one either raises TypeError or floods the log with
+# deprecation notices, so the correct keyword is worked out once, here, and
+# splatted into every call as **STRETCH.
+# --------------------------------------------------------------------------
+try:
+    _SL_VER = tuple(int(p) for p in st.__version__.split(".")[:2])
+except Exception:                       # unparseable version string
+    _SL_VER = (0, 0)
+
+STRETCH = {"width": "stretch"} if _SL_VER >= (1, 49) else {"use_container_width": True}
+
+# --------------------------------------------------------------------------
 # File locations (flat project - everything sits next to this file)
 # --------------------------------------------------------------------------
 MODEL_PATH = os.path.join("models", "salary_model.pkl")
@@ -200,6 +215,24 @@ def money(value):
     return "${:,.0f}".format(value)
 
 
+def full_width_image(path):
+    """st.image sized to the column, on old and new Streamlit alike.
+
+    Streamlit renamed this argument: it was `use_column_width` up to ~1.40 and
+    is `use_container_width` after that. Passing the wrong one raises TypeError,
+    so try the modern name first and fall back. Without this the app crashes on
+    Streamlit 1.32 with:
+        TypeError: ImageMixin.image() got an unexpected keyword argument
+                   'use_container_width'
+    """
+    try:
+        st.image(path, **STRETCH)
+    except TypeError:
+        # Streamlit 1.3x: neither width="stretch" nor use_container_width
+        # exists on st.image - the argument was called use_column_width.
+        st.image(path, use_column_width=True)
+
+
 def find_similar_rows(df, job_title, experience_level, min_rows=5):
     """Real people in the dataset who resemble the user's input.
 
@@ -295,8 +328,8 @@ with st.sidebar.form("salary_form"):
         format_func=lambda code: F.COMPANY_SIZE_LABELS[code],
     )
 
-    submitted = st.form_submit_button("Predict Salary", use_container_width=True,
-                                      type="primary")
+    submitted = st.form_submit_button("Predict Salary", type="primary",
+                                      **STRETCH)
 
 # --------------------------------------------------------------------------
 # Appearance - light / dark
@@ -455,7 +488,7 @@ with tab_predict:
                 .sort_values("salary_in_usd", ascending=False)
                 .head(15)
                 .reset_index(drop=True),
-                use_container_width=True,
+                **STRETCH,
             )
             st.caption(
                 "The 15 highest paid matches. Notice how wide the spread is "
@@ -468,7 +501,7 @@ with tab_predict:
         # ------------------------------------------------------------------
         with st.expander("Show exactly what was fed to the model"):
             st.markdown("**1. Raw input row** - what the form collected")
-            st.dataframe(input_row, use_container_width=True)
+            st.dataframe(input_row, **STRETCH)
 
             st.markdown(
                 "**2. After `features.engineer_features()`** - note the four "
@@ -477,8 +510,7 @@ with tab_predict:
                 "`work_year` itself is dropped (it would be collinear with "
                 "`years_since_2020`)."
             )
-            st.dataframe(st.session_state["features_row"],
-                         use_container_width=True)
+            st.dataframe(st.session_state["features_row"], **STRETCH)
 
             st.markdown("**3. Prediction**")
             st.write("`model.predict(...)[0]` = {} USD".format(
@@ -517,7 +549,7 @@ with tab_eda:
         if not os.path.exists(path):
             continue
         st.markdown("#### {}. {}".format(n, F.EDA_TITLES[fname]))
-        st.image(path, use_container_width=True)
+        full_width_image(path)
         st.markdown(
             '<div class="insight"><b>Insight</b>{}</div>'.format(
                 F.EDA_INSIGHTS[fname]),
@@ -594,7 +626,7 @@ with tab_performance:
         "CV MAE": leaderboard["CV MAE ($)"].map(money),
         "Fit time": leaderboard["Fit time (s)"].map("{:.2f} s".format),
     })
-    st.dataframe(lb_display, use_container_width=True)
+    st.dataframe(lb_display, **STRETCH)
 
     st.warning(
         "**Why is Lasso negative?** A negative R2 means the model did worse "
@@ -617,7 +649,7 @@ with tab_performance:
         "Test RMSE": tuned["RMSE"].map(money),
         "Test MAPE": tuned["MAPE_%"].map("{:.1f} %".format),
     })
-    st.dataframe(tuned_display, use_container_width=True)
+    st.dataframe(tuned_display, **STRETCH)
     st.caption(
         "Linear Regression shows '-' for tuned CV R2 because it has no "
         "hyper-parameters to tune."
@@ -650,7 +682,7 @@ with tab_data:
             len(data) - meta["n_rows_used"])
     )
 
-    st.dataframe(data.head(25), use_container_width=True)
+    st.dataframe(data.head(25), **STRETCH)
 
     st.divider()
     st.caption(
@@ -737,7 +769,7 @@ with tab_script:
             data=load_script(),
             file_name="PRESENTATION.md",
             mime="text/markdown",
-            use_container_width=True,
+            **STRETCH,
         )
 
 

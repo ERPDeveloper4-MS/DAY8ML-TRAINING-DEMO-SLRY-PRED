@@ -12,9 +12,24 @@
 # over Streamlit's default red because the subject is money, and because it holds
 # its contrast on both a near-white and a near-black ground.
 
+# NOTE ON OLDER STREAMLIT
+# `headingFont`, `baseRadius`, `showWidgetBorder` and the [theme.light] /
+# [theme.dark] tables below all need Streamlit 1.4x or newer. On Streamlit 1.32
+# you will see harmless startup lines like:
+#     "theme.light" is not a valid config option.
+# They are warnings, not errors - that version simply ignores those keys. The
+# four colour keys in [theme] right below are understood by EVERY version, so
+# the app still gets its custom light palette on old Streamlit too.
+
 [theme]
 base = "light"
 font = "sans-serif"
+# --- understood by all Streamlit versions (the light palette) -------------
+primaryColor = "#A8620A"
+backgroundColor = "#F5F7F6"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#14201D"
+# --- Streamlit 1.4x+ only -------------------------------------------------
 headingFont = "sans-serif"
 baseRadius = "0.4rem"
 showWidgetBorder = true
